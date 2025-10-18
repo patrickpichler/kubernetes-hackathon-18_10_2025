@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hansi-config
+data:
+  script.sh: |
+    #!/bin/sh
+
+    mkdir -p /www/data/images
+    curl -o /www/data/images/hansi.gif https://best.hansihinterseer.party/hansi.gif
+
+  nginx-config: |
+    server {
+        root /www/data;
+
+        location / {
+        }
+
+        location /images/ {
+        }
+
+        location ~ \.(mp3|mp4) {
+            root /www/media;
+        }
+    }
+  index.html: |
+    <html lang="en"><head>
+      <title>Hansihinterseer.party 🥳</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+    </head>
+
+    <body>
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <img src="images/hansi.gif" style="height: 100%">
+      </div>
+    </body>
+    </html>

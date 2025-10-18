@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  selector:
+    matchLabels:
+      app: nginx
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      initContainers:
+      - name: init
+        image: nginx:latest
+        volumeMounts:
+        - name: data
+          mountPath: /www/data/images
+        - name: hansi-init-script
+          mountPath: /app
+        command: ["bash"]
+        args: ["/app/script.sh"]
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+          name: http
+        volumeMounts:
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+        - name: hansi-index-html
+          mountPath: /www/data
+        - name: data
+          mountPath: /www/data/images
+      volumes:
+        - name: hansi-index-html
+          configMap:
+            name: hansi-config
+            items:
+            - key: index.html
+              path: index.html
+        - name: hansi-init-script
+          configMap:
+            name: hansi-config
+            items:
+            - key: script.sh
+              path: script.sh
+        - name: nginx-config
+          configMap:
+            name: hansi-config
+            items:
+            - key: nginx-config
+              path: default.conf
+        - name: data
+          emptyDir: {}
